@@ -312,6 +312,51 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
 .cchips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
 .cchip { font: inherit; font-size: 14px; padding: 6px 16px; border-radius: 999px; border: 1.5px solid var(--line-strong, #999); background: transparent; color: inherit; cursor: pointer; }
 .cchip.on { background: var(--brand); color: var(--brand-ink, #fff); border-color: var(--brand); }
+
+.audsw { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 14px; max-width: 460px; }
+.aud { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-family: var(--font-display); font-size: 20px; font-weight: 700; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+.aud[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.aud:active { transform: scale(.97); }
+
+/* ===== تزيين وحركات ===== */
+.top { transition: box-shadow .25s ease; }
+.top.scrolled { box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.btn, .chip, .cchip, .aud, .lang, .cart-btn, .navlink { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.btn, .chip, .cchip, .lang, .cart-btn { transition: transform .15s ease, background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.btn:active, .chip:active, .cchip:active, .lang:active, .cart-btn:active { transform: scale(.96); }
+.rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); animation: rip .6s ease-out forwards; pointer-events: none; }
+@keyframes rip { to { transform: scale(1); opacity: 0; } }
+.cart-btn .n.bump { animation: bump .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.fly { position: fixed; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; z-index: 100; pointer-events: none; background: var(--brand); box-shadow: 0 10px 24px rgba(0,0,0,.3); border: 3px solid var(--surface); }
+.cchip.on, .aud[aria-pressed="true"], .chip[aria-pressed="true"] { animation: pop .28s ease-out; }
+@keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+html.fx [data-page]:not([hidden]) { animation: pgin .4s ease both; }
+@keyframes pgin { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+html.fx .card, html.fx .perks li, html.fx .tile, html.fx .ccard { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease; }
+html.fx .card.seen, html.fx .perks li.seen, html.fx .tile.seen, html.fx .ccard.seen { opacity: 1; transform: none; }
+html.fx.noio .card, html.fx.noio .perks li, html.fx.noio .tile, html.fx.noio .ccard { opacity: 1; transform: none; }
+html.fx .grid .card:nth-child(2n) { transition-delay: .06s; }
+html.fx .grid .card:nth-child(3n) { transition-delay: .12s; }
+@media (hover: hover) {
+  html.fx .card.seen:hover { transform: translateY(-5px); box-shadow: 0 14px 30px rgba(0,0,0,.16); }
+  html.fx .perks li.seen:hover, html.fx .ccard.seen:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+  html.fx .tile.seen:hover { transform: translateY(-4px) scale(1.01); }
+  .card:hover .art > img { transform: scale(1.05); }
+  .tile:hover::after { transform: translateX(-6px); }
+}
+.art > img { transition: transform .6s ease; }
+.tile::after { transition: transform .25s ease; }
+html.fx .scene svg { animation: floaty 7s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+html.fx .hero-logo { animation: pgin .8s ease both; }
+html.fx .hero .btn.light { animation: glow 3.2s ease-in-out 1.2s infinite; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(227,184,114,0); } 50% { box-shadow: 0 0 0 8px rgba(227,184,114,.25); } }
+html.fx .price .off { animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+html.fx .track img { animation: imgin .5s ease both; }
+@keyframes imgin { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <div id="app" dir="rtl" lang="ar"></div>
 <template id="shell"><header class="top">
@@ -437,6 +482,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
   <div data-page="shop" hidden>
     <h2 class="h2 first" id="shop-title"></h2>
     <p class="lead" id="shop-lead"></p>
+    <div class="audsw" id="audsw" role="group" aria-label="الفئة" hidden></div>
     <div class="bar">
       <div class="chips" id="chips" role="group" aria-label="التقسيمات"></div>
     </div>
@@ -569,7 +615,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 </template>
-<script id="state" type="application/json">{"v":3,"config":{"phone":"+963 986 920 998","address":"سوريا، حلب، الأعظمية، شارع ملاعب الحمدانية، جانب جامع الجنان","instagram":"https://www.instagram.com/alanakah_gallery?dmpr=MTB1NXc2ZGMwamJuNw%3D%3D&utm_source=qr","waGroup":"https://chat.whatsapp.com/CMicMy5hKbG2J4IRIZykQQ?s=cl&p=i&mlu=4&ilr=4&iam=2","shipCompany":"القدموس","depositPercent":10,"holdDays":7,"currency":"$","seasons":{"winter":true,"summer":false},"sham":{"account":"ibrahim.dam","code":"215444b9e07aa20289fb67507e049969"},"occasion":{"on":false,"title":"ذكرى تحرير سوريا","sub":"٨ كانون الأول","percent":50,"until":"2026-12-10"}},"products":[{"id":1,"cat":"جلابيات","season":"summer","sub":"","name":"ثوب أبيض قطن كلاسيك","price":45,"desc":"قماش قطني ناعم، قصّة مريحة للاستعمال اليومي.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"White Classic Cotton Thobe","descEn":"Soft cotton fabric with a comfortable cut for everyday wear."},{"id":2,"cat":"جلابيات","season":"winter","sub":"","name":"ثوب رمادي شتوي","price":55,"desc":"قماش سميك دافئ مناسب لأيام البرد.","sizes":["S","M","L","XL","XXL","3XL"],"img":null,"soldOut":false,"discount":0,"nameEn":"Grey Winter Thobe","descEn":"Thick warm fabric for cold days."},{"id":4,"cat":"جلابيات","season":"summer","sub":"","name":"ثوب بيج صيفي","price":42,"desc":"خفيف على الجسم، يناسب الصيف.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"Beige Summer Thobe","descEn":"Light on the body, suited to summer."},{"id":5,"cat":"مغربيات","season":"winter","sub":"","name":"جلابية مغربية بقلنسوة كحلية","price":65,"desc":"جلابية بقلنسوة وخياطة مغربية.","sizes":["56 (M)","58 (L)","60 (XL)","62 (2XL)","64 (3XL)"],"img":null,"soldOut":false,"discount":0,"nameEn":"Moroccan Jalabiya with Navy Hood","descEn":"A hooded jalabiya with Moroccan stitching."},{"id":6,"cat":"مغربيات","season":"winter","sub":"","name":"جلابية مغربية رمادية مطرزة","price":75,"desc":"تطريز يدوي على الصدر والأكمام.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"Grey Embroidered Moroccan Jalabiya","descEn":"Hand embroidery on the chest and sleeves."},{"id":7,"cat":"مغربيات","season":"summer","sub":"","name":"جلابية بيضاء للمناسبات","price":70,"desc":"للأعياد والمناسبات الخاصة.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"White Jalabiya for Occasions","descEn":"For Eids and special occasions."},{"id":8,"cat":"مغربيات","season":"winter","sub":"","name":"جلابية بنية شتوية","price":80,"desc":"صوف مخلوط دافئ بقلنسوة.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"Brown Winter Jalabiya","descEn":"Warm wool blend with a hood."},{"id":9,"cat":"مستلزمات","season":"winter","sub":"شماخات","name":"شماغ أحمر وأبيض","price":18,"desc":"قطن مربّع التطريز، حجم كبير.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Red & White Shemagh","descEn":"Checked cotton, large size."},{"id":10,"cat":"مستلزمات","season":"winter","sub":"شماخات","name":"شماغ أسود وأبيض","price":18,"desc":"قماش ثقيل بحواف مزرّرة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Black & White Shemagh","descEn":"Heavy fabric with buttoned edges."},{"id":11,"cat":"مستلزمات","season":"summer","sub":"شماخات","name":"شماغ أبيض سادة","price":15,"desc":"أبيض ناعم بأطراف مهدّبة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Plain White Shemagh","descEn":"Soft white with fringed ends."},{"id":12,"cat":"مستلزمات","season":"summer","sub":"طاقيات","name":"طاقية قطن بيضاء","price":5,"desc":"طاقية قطنية يومية.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"White Cotton Cap","descEn":"An everyday cotton cap."},{"id":13,"cat":"مستلزمات","season":"all","sub":"طاقيات","name":"طاقية مطرزة","price":8,"desc":"تطريز ناعم حول الحافة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Embroidered Cap","descEn":"Soft embroidery around the edge."},{"id":14,"cat":"مستلزمات","season":"all","sub":"طاقيات","name":"طربوش مغربي أحمر","price":9,"desc":"الطربوش المغربي التقليدي.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Red Moroccan Fez","descEn":"The traditional Moroccan fez."},{"id":15,"cat":"مستلزمات","season":"all","sub":"مسابح","name":"مسبحة خشب ٣٣ حبة","price":7,"desc":"حبات خشبية مصقولة مع شرّابة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Wooden Prayer Beads, 33","descEn":"Polished wooden beads with a tassel."},{"id":16,"cat":"مستلزمات","season":"all","sub":"مسابح","name":"مسبحة عقيق ٩٩ حبة","price":25,"desc":"حبات حجرية متساوية الحجم.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Agate Prayer Beads, 99","descEn":"Stone beads of equal size."},{"id":17,"cat":"مستلزمات","season":"all","sub":"مساويك","name":"مسواك أراك طبيعي","price":1.5,"desc":"عود أراك طبيعي.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Natural Arak Siwak","descEn":"Natural arak twig."},{"id":18,"cat":"مستلزمات","season":"all","sub":"مساويك","name":"عبوة مساويك ٥ قطع","price":6,"desc":"عبوة اقتصادية بخمس قطع.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Siwak Pack of 5","descEn":"An economical pack of five."},{"id":19,"cat":"مستلزمات","season":"winter","sub":"طاقيات","name":"طاقية صوف شتوية","price":7,"desc":"صوف ناعم يحافظ على الدفء.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Winter Wool Cap","descEn":"Soft wool that keeps you warm."},{"id":21,"cat":"جلابيات","season":"winter","sub":"","name":"جلابية الخط العربي","price":30,"desc":"جلابية رجالية بتصميم يجمع بين الفخامة الكلاسيكية واللمسة العصرية، مُنفّذة من قماش جوخ هندي متماسك بانسيابية أنيقة تحافظ على استقامة القصة وثباتها. تبرز على الصدر شريطة تطريز متقنة مستوحاة من الخطوط العربية تمنح القطعة طابعاً مميزاً، مع ياقة قائمة محددة بحافة متباينة أنيقة وقصّة مريحة تناسب المناسبات والظهور اليومي المميز.","nameEn":"Arabic Calligraphy Jalabiya","descEn":"A men's jalabiya that blends classic elegance with a modern touch, made from firm Indian wool-blend cloth that falls gracefully and keeps its straight cut. A finely crafted embroidered band inspired by Arabic calligraphy runs down the chest, giving the piece a distinctive character, with a stand collar edged in a contrasting trim and a comfortable cut for occasions and standout everyday wear.","sizes":["S","M","L","XL","XXL"],"colors":["كحلي","أسود","بني"],"img":null,"imgs":["thob2-1.jpg","thob2-2.jpg","thob2-3.jpg","thob2-4.jpg","thob2-5.jpg","thob2-6.jpg"],"colorImgs":{"أسود":[0,1],"بني":[2,3],"كحلي":[4,5]},"soldOut":false,"discount":0},{"id":22,"cat":"جلابيات","season":"winter","sub":"","name":"جلابية بتطريزة السلاسل","price":30,"desc":"جلابية رجالية بتصميم سلاسل هندسية مترابطة تمتد بدقة على طول شريط الصدر لتمنح القطعة حضوراً أنيقاً ومنظماً، مع ياقة قائمة محددة بحافة متباينة نظيفة، وأكمام مزوّدة بأزرار كَبْس عملية وأنيقة في الإغلاق. تُبرز انسيابية القماش ووضوح الخياطة توازناً جميلاً بين الطابع الكلاسيكي واللمسة العصرية المريحة للارتداء اليومي والمناسبات","nameEn":"Chain Embroidery Jalabiya","descEn":"A men's jalabiya with interlocking geometric chains running precisely down the chest placket for an elegant, orderly presence, a stand collar with clean contrast piping, and sleeves fastened with practical, refined snap buttons. The drape of the fabric and the clarity of the tailoring strike a lovely balance between classic character and a modern, comfortable fit for everyday wear and occasions.","sizes":["S","M","L","XL","XXL"],"colors":["أسود","زيتي"],"img":null,"imgs":["thob3-1.jpg","thob3-2.jpg","thob3-3.jpg","thob3-4.jpg","thob3-5.jpg","thob3-6.jpg"],"colorImgs":{"أسود":[0,1,2],"زيتي":[3,4,5]},"soldOut":false,"discount":50},{"id":23,"cat":"جلابيات","season":"winter","sub":"","name":"جلابية الخط الياباني","price":30,"desc":"ثوب رجالي بقصة انسيابية من قماش الجوخ الهندي، يتميز بتطريز عمودي متقن مستوحى من الأحرف اليابانية على الصدر، مع حواف متباينة على القبة والأكمام وتفاصيل كبك تمنحه حضوراً راقياً ومرتباً في مختلف الألوان","sizes":["S","M","L","XL","XXL"],"colors":["كحلي","فضي","بني"],"img":null,"imgs":["thob4-1.jpg","thob4-2.jpg","thob4-3.jpg","thob4-4.jpg","thob4-5.jpg","thob4-6.jpg"],"colorImgs":{"كحلي":[0,1],"فضي":[2,3],"بني":[4,5]},"soldOut":false,"discount":0,"nameEn":"Japanese Calligraphy Jalabiya","descEn":"A men's thobe with a flowing cut in Indian wool-blend cloth, featuring finely executed vertical embroidery inspired by Japanese characters down the chest, with contrasting piping on the collar and cuffs and cufflink details that give it a refined, polished presence in every colour."}]}</script>
+<script id="state" type="application/json">{"v":3,"config":{"phone":"+963 986 920 998","address":"سوريا، حلب، الأعظمية، شارع ملاعب الحمدانية، جانب جامع الجنان","instagram":"https://www.instagram.com/alanakah_gallery?dmpr=MTB1NXc2ZGMwamJuNw%3D%3D&utm_source=qr","waGroup":"https://chat.whatsapp.com/CMicMy5hKbG2J4IRIZykQQ?s=cl&p=i&mlu=4&ilr=4&iam=2","shipCompany":"القدموس","depositPercent":15,"holdDays":7,"currency":"$","seasons":{"winter":true,"summer":false},"sham":{"account":"ibrahim.dam","code":"215444b9e07aa20289fb67507e049969"},"occasion":{"on":false,"title":"ذكرى تحرير سوريا","sub":"٨ كانون الأول","percent":40,"until":"2026-12-10"}},"products":[{"id":1,"cat":"جلابيات","season":"summer","sub":"","name":"ثوب أبيض قطن كلاسيك","price":45,"desc":"قماش قطني ناعم، قصّة مريحة للاستعمال اليومي.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"White Classic Cotton Thobe","descEn":"Soft cotton fabric with a comfortable cut for everyday wear."},{"id":2,"cat":"جلابيات","season":"winter","sub":"","name":"ثوب رمادي شتوي","price":55,"desc":"قماش سميك دافئ مناسب لأيام البرد.","sizes":["S","M","L","XL","XXL","3XL"],"img":null,"soldOut":false,"discount":0,"nameEn":"Grey Winter Thobe","descEn":"Thick warm fabric for cold days."},{"id":4,"cat":"جلابيات","season":"summer","sub":"","name":"ثوب بيج صيفي","price":42,"desc":"خفيف على الجسم، يناسب الصيف.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"Beige Summer Thobe","descEn":"Light on the body, suited to summer."},{"id":5,"cat":"مغربيات","season":"winter","sub":"","name":"جلابية مغربية بقلنسوة كحلية","price":65,"desc":"جلابية بقلنسوة وخياطة مغربية.","sizes":["56 (M)","58 (L)","60 (XL)","62 (2XL)","64 (3XL)"],"img":null,"soldOut":false,"discount":0,"nameEn":"Moroccan Jalabiya with Navy Hood","descEn":"A hooded jalabiya with Moroccan stitching."},{"id":6,"cat":"مغربيات","season":"winter","sub":"","name":"جلابية مغربية رمادية مطرزة","price":75,"desc":"تطريز يدوي على الصدر والأكمام.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"Grey Embroidered Moroccan Jalabiya","descEn":"Hand embroidery on the chest and sleeves."},{"id":7,"cat":"مغربيات","season":"summer","sub":"","name":"جلابية بيضاء للمناسبات","price":70,"desc":"للأعياد والمناسبات الخاصة.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"White Jalabiya for Occasions","descEn":"For Eids and special occasions."},{"id":8,"cat":"مغربيات","season":"winter","sub":"","name":"جلابية بنية شتوية","price":80,"desc":"صوف مخلوط دافئ بقلنسوة.","sizes":["56","58","60","62","64"],"img":null,"soldOut":false,"discount":0,"nameEn":"Brown Winter Jalabiya","descEn":"Warm wool blend with a hood."},{"id":9,"cat":"مستلزمات","season":"winter","sub":"شماخات","name":"شماغ أحمر وأبيض","price":18,"desc":"قطن مربّع التطريز، حجم كبير.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Red & White Shemagh","descEn":"Checked cotton, large size."},{"id":10,"cat":"مستلزمات","season":"winter","sub":"شماخات","name":"شماغ أسود وأبيض","price":18,"desc":"قماش ثقيل بحواف مزرّرة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Black & White Shemagh","descEn":"Heavy fabric with buttoned edges."},{"id":11,"cat":"مستلزمات","season":"summer","sub":"شماخات","name":"شماغ أبيض سادة","price":15,"desc":"أبيض ناعم بأطراف مهدّبة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Plain White Shemagh","descEn":"Soft white with fringed ends."},{"id":12,"cat":"مستلزمات","season":"summer","sub":"طاقيات","name":"طاقية قطن بيضاء","price":5,"desc":"طاقية قطنية يومية.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"White Cotton Cap","descEn":"An everyday cotton cap."},{"id":13,"cat":"مستلزمات","season":"all","sub":"طاقيات","name":"طاقية مطرزة","price":8,"desc":"تطريز ناعم حول الحافة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Embroidered Cap","descEn":"Soft embroidery around the edge."},{"id":14,"cat":"مستلزمات","season":"all","sub":"طاقيات","name":"طربوش مغربي أحمر","price":9,"desc":"الطربوش المغربي التقليدي.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Red Moroccan Fez","descEn":"The traditional Moroccan fez."},{"id":15,"cat":"مستلزمات","season":"all","sub":"مسابح","name":"مسبحة خشب ٣٣ حبة","price":7,"desc":"حبات خشبية مصقولة مع شرّابة.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Wooden Prayer Beads, 33","descEn":"Polished wooden beads with a tassel."},{"id":16,"cat":"مستلزمات","season":"all","sub":"مسابح","name":"مسبحة عقيق ٩٩ حبة","price":25,"desc":"حبات حجرية متساوية الحجم.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Agate Prayer Beads, 99","descEn":"Stone beads of equal size."},{"id":17,"cat":"مستلزمات","season":"all","sub":"مساويك","name":"مسواك أراك طبيعي","price":1.5,"desc":"عود أراك طبيعي.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Natural Arak Siwak","descEn":"Natural arak twig."},{"id":18,"cat":"مستلزمات","season":"all","sub":"مساويك","name":"عبوة مساويك ٥ قطع","price":6,"desc":"عبوة اقتصادية بخمس قطع.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Siwak Pack of 5","descEn":"An economical pack of five."},{"id":19,"cat":"مستلزمات","season":"winter","sub":"طاقيات","name":"طاقية صوف شتوية","price":7,"desc":"صوف ناعم يحافظ على الدفء.","sizes":[],"img":null,"soldOut":false,"discount":0,"nameEn":"Winter Wool Cap","descEn":"Soft wool that keeps you warm."},{"id":21,"cat":"جلابيات","season":"winter","sub":"","name":"جلابية الخط العربي","price":30,"desc":"جلابية رجالية بتصميم يجمع بين الفخامة الكلاسيكية واللمسة العصرية، مُنفّذة من قماش جوخ هندي متماسك بانسيابية أنيقة تحافظ على استقامة القصة وثباتها. تبرز على الصدر شريطة تطريز متقنة مستوحاة من الخطوط العربية تمنح القطعة طابعاً مميزاً، مع ياقة قائمة محددة بحافة متباينة أنيقة وقصّة مريحة تناسب المناسبات والظهور اليومي المميز.","nameEn":"Arabic Calligraphy Jalabiya","descEn":"A men's jalabiya that blends classic elegance with a modern touch, made from firm Indian wool-blend cloth that falls gracefully and keeps its straight cut. A finely crafted embroidered band inspired by Arabic calligraphy runs down the chest, giving the piece a distinctive character, with a stand collar edged in a contrasting trim and a comfortable cut for occasions and standout everyday wear.","sizes":["S","M","L","XL","XXL"],"colors":["كحلي","أسود","بني"],"img":null,"imgs":["thob2-1.jpg","thob2-2.jpg","thob2-3.jpg","thob2-4.jpg","thob2-5.jpg","thob2-6.jpg"],"colorImgs":{"أسود":[0,1],"بني":[2,3],"كحلي":[4,5]},"soldOut":false,"discount":0},{"id":22,"cat":"جلابيات","season":"winter","sub":"","name":"جلابية بتطريزة السلاسل","price":30,"desc":"جلابية رجالية بتصميم سلاسل هندسية مترابطة تمتد بدقة على طول شريط الصدر لتمنح القطعة حضوراً أنيقاً ومنظماً، مع ياقة قائمة محددة بحافة متباينة نظيفة، وأكمام مزوّدة بأزرار كَبْس عملية وأنيقة في الإغلاق. تُبرز انسيابية القماش ووضوح الخياطة توازناً جميلاً بين الطابع الكلاسيكي واللمسة العصرية المريحة للارتداء اليومي والمناسبات","nameEn":"Chain Embroidery Jalabiya","descEn":"A men's jalabiya with interlocking geometric chains running precisely down the chest placket for an elegant, orderly presence, a stand collar with clean contrast piping, and sleeves fastened with practical, refined snap buttons. The drape of the fabric and the clarity of the tailoring strike a lovely balance between classic character and a modern, comfortable fit for everyday wear and occasions.","sizes":["S","M","L","XL","XXL"],"colors":["أسود","زيتي"],"img":null,"imgs":["thob3-1.jpg","thob3-2.jpg","thob3-3.jpg","thob3-4.jpg","thob3-5.jpg","thob3-6.jpg"],"colorImgs":{"أسود":[0,1,2],"زيتي":[3,4,5]},"soldOut":false,"discount":0},{"id":23,"cat":"جلابيات","season":"winter","sub":"","name":"جلابية الخط الياباني","price":30,"desc":"ثوب رجالي بقصة انسيابية من قماش الجوخ الهندي، يتميز بتطريز عمودي متقن مستوحى من الأحرف اليابانية على الصدر، مع حواف متباينة على القبة والأكمام وتفاصيل كبك تمنحه حضوراً راقياً ومرتباً في مختلف الألوان","sizes":["S","M","L","XL","XXL"],"colors":["كحلي","فضي","بني"],"img":null,"imgs":["thob4-1.jpg","thob4-2.jpg","thob4-3.jpg","thob4-4.jpg","thob4-5.jpg","thob4-6.jpg"],"colorImgs":{"كحلي":[0,1],"فضي":[2,3],"بني":[4,5]},"soldOut":false,"discount":0,"nameEn":"Japanese Calligraphy Jalabiya","descEn":"A men's thobe with a flowing cut in Indian wool-blend cloth, featuring finely executed vertical embroidery inspired by Japanese characters down the chest, with contrasting piping on the collar and cuffs and cufflink details that give it a refined, polished presence in every colour."},{"id":24,"cat":"جلابيات","aud":"men","season":"winter","sub":"","name":"جلابيات مطرزة","price":25,"desc":"ثوب رجالي من قماش الجوخ الهندي بقصة انسيابية أنيقة، يتميز بسحاب أمامي وتطريز طولي متقن يمتد على الصدر والقبة والجيب والأكمام، مع أساور مزودة بتفاصيل كبكات تمنحه مظهراً متكاملاً في مختلف الألوان.","sizes":["M","L","XL"],"colors":["أسود","كحلي","فضي","زيتي","بيج","رمادي غامق"],"img":null,"imgs":["thob5-1.jpg","thob5-2.jpg","thob5-3.jpg","thob5-4.jpg","thob5-5.jpg","thob5-6.jpg","thob5-7.jpg","thob5-8.jpg","thob5-9.jpg","thob5-10.jpg","thob5-11.jpg","thob5-12.jpg","thob5-13.jpg","thob5-14.jpg","thob5-15.jpg","thob5-16.jpg","thob5-17.jpg","thob5-18.jpg"],"colorImgs":{"أسود":[0,1,2],"كحلي":[3,4,5],"فضي":[6,7,8],"زيتي":[9,10,11],"بيج":[12,13,14],"رمادي غامق":[15,16,17]},"colorSizes":{"أسود":["L"],"كحلي":["XL"],"فضي":["L"],"زيتي":["M"],"بيج":["M"],"رمادي غامق":["L"]},"soldOut":false,"discount":0,"nameEn":"Embroidered Jalabiyas","descEn":"A men's thobe in Indian wool-blend cloth with an elegant flowing cut, featuring a front zip and finely executed lengthwise embroidery across the chest, collar, pocket and sleeves, with cuffs finished in cufflink-style details for a complete look in every colour."}]}</script>
 <script id="code" type="text/plain">(function () {
   'use strict';
   var KEY_CART = 'alanaqa-cart', KEY_DRAFT = 'alanaqa-draft';
@@ -577,7 +623,9 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
   var STATE = JSON.parse($('state').textContent);
   var PUB = JSON.stringify(STATE);
 
-  var CATS = ['جلابيات', 'مغربيات', 'مستلزمات'];
+  var FUR = 'فروات ومشالح';
+  var CATS = ['جلابيات', 'مغربيات', FUR, 'مستلزمات'];
+  var AUDS = [['men', 'رجالي'], ['kids', 'ولادي']];
   var SUBS = ['مسابح', 'مساويك', 'شماخات', 'طاقيات', 'أخرى'];
   var SEASON_LABEL = { winter: 'تشكيلة الشتاء', summer: 'تشكيلة الصيف' };
   var SEASON_WORD = { winter: 'شتوي', summer: 'صيفي', all: 'كل المواسم' };
@@ -638,7 +686,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     'جلابيات ومغربيات ومستلزمات لموسم الشتاء.': 'Jalabiyas, Moroccan jalabiyas and accessories for the winter season.',
     'جلابيات ومغربيات ومستلزمات لموسم الصيف.': 'Jalabiyas, Moroccan jalabiyas and accessories for the summer season.',
     'مسابح ومساويك وشماخات وطاقيات وغيرها.': 'Prayer beads, siwaks, shemaghs, caps and more.',
-    'الكل': 'All', 'جلابيات': 'Jalabiyas', 'مغربيات': 'Moroccan jalabiyas', 'مستلزمات أخرى': 'Other accessories',
+    'رجالي': 'Men', 'ولادي': 'Kids', 'فروات ومشالح': 'Furs & Cloaks', 'الكل': 'All', 'جلابيات': 'Jalabiyas', 'مغربيات': 'Moroccan jalabiyas', 'مستلزمات أخرى': 'Other accessories',
     'مسابح': 'Prayer beads', 'مساويك': 'Siwaks', 'شماخات': 'Shemaghs', 'طاقيات': 'Caps', 'أخرى': 'Other',
     'انتهت الكمية': 'Sold out', 'غير متوفر حالياً': 'Currently unavailable', 'أضف للسلة': 'Add to cart',
     'مقاس': 'Size', 'لون': 'Color', 'اللون': 'Color', 'المقاس': 'Size', 'وفّر': 'Save', 'للقطعة': 'each', 'خصم': 'discount', 'حذف': 'Remove',
@@ -698,7 +746,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
   }
 
   var admin = false, adminView = true, dirty = false;
-  var cart = [], cur = 'home', subFilter = 'all', query = '', step = 1, delId = null;
+  var cart = [], cur = 'home', subFilter = 'all', aud = 'men', query = '', step = 1, delId = null;
   var modalSave = null, modalImgs = [];
 
   /* ---------- helpers ---------- */
@@ -768,6 +816,11 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
   /* ---------- product cards ---------- */
   function imgsOf(p) { return (p.imgs && p.imgs.length) ? p.imgs : (p.img ? [p.img] : []); }
   function imgSrc(x) { return /[.\/]/.test(String(x)) ? String(x) : '/_blob/' + x; }
+  function sizesFor(p, c) {
+    var m = p.colorSizes, l = m && c ? m[c] : null;
+    return (l && l.length) ? l : (p.sizes || []);
+  }
+  function sizeOpts(p, c) { return sizesFor(p, c).map(function (s) { return '<option value="' + esc(s) + '">' + t('مقاس') + ' ' + esc(s) + '</option>'; }).join(''); }
   function colorImgs(p, c) {
     var all = imgsOf(p), m = p.colorImgs;
     if (!m || !all.length) return all;
@@ -792,9 +845,9 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     var sold = !!p.soldOut, hid = !custVisible(p);
     var im = colorImgs(p), visual = visualHtml(p, im);
     var tag = t(p.cat === 'مستلزمات' ? (p.sub || 'مستلزمات') : p.cat);
-    var sel = (!sold && !hid && p.sizes && p.sizes.length) ? '<select id="size-' + p.id + '" aria-label="' + t('المقاس') + '">' + p.sizes.map(function (s) { return '<option value="' + esc(s) + '">' + t('مقاس') + ' ' + esc(s) + '</option>'; }).join('') + '</select>' : '';
+    var sel = (!sold && !hid && sizesFor(p, p.colors && p.colors[0]).length) ? '<select id="size-' + p.id + '" aria-label="' + t('المقاس') + '">' + sizeOpts(p, p.colors && p.colors[0]) + '</select>' : '';
     var csel = (!sold && !hid && p.colors && p.colors.length) ? '<select id="color-' + p.id + '" aria-label="' + t('اللون') + '">' + p.colors.map(function (c) { return '<option value="' + esc(c) + '">' + t('لون') + ' ' + esc(c) + '</option>'; }).join('') + '</select>' : '';
-    if (csel && p.colorImgs) csel = csel.replace('<select ', '<select hidden ') + '<div class="cchips" data-chips="' + p.id + '">' + p.colors.map(function (c, i) { return '<button type="button" class="cchip' + (i ? '' : ' on') + '" data-chip="' + esc(c) + '">' + esc(t(c)) + '</button>'; }).join('') + '</div>';
+    if (csel && (p.colorImgs || p.colorSizes)) csel = csel.replace('<select ', '<select hidden ') + '<div class="cchips" data-chips="' + p.id + '">' + p.colors.map(function (c, i) { return '<button type="button" class="cchip' + (i ? '' : ' on') + '" data-chip="' + esc(c) + '">' + esc(t(c)) + '</button>'; }).join('') + '</div>';
     var action = hid ? '<button class="btn" type="button" disabled>غير ظاهر للزبائن</button>' :
       sold ? '<button class="btn" type="button" disabled>' + t('غير متوفر حالياً') + '</button>' : '<button class="btn" type="button" data-add="' + p.id + '">' + t('أضف للسلة') + '</button>';
     var adm = showAll() ? '<div class="card-adm">' +
@@ -853,7 +906,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     $('coll-tiles').innerHTML = out.length ? out.join('') : '<p class="none">' + t('لا توجد تشكيلة معروضة حالياً. تابعنا لتصلك أحدث التشكيلات.') + '</p>';
   }
   function shopMeta() {
-    if (cur === 'winter') return { t: SEASON_LABEL.winter, l: 'جلابيات ومغربيات ومستلزمات لموسم الشتاء.', chips: [['all', 'الكل'], ['جلابيات', 'جلابيات'], ['مغربيات', 'مغربيات'], ['مستلزمات', 'مستلزمات أخرى']] };
+    if (cur === 'winter') return { t: SEASON_LABEL.winter, l: 'جلابيات ومغربيات ومستلزمات لموسم الشتاء.', chips: [['all', 'الكل'], ['جلابيات', 'جلابيات'], ['مغربيات', 'مغربيات'], [FUR, FUR], ['مستلزمات', 'مستلزمات أخرى']] };
     if (cur === 'summer') return { t: SEASON_LABEL.summer, l: 'جلابيات ومغربيات ومستلزمات لموسم الصيف.', chips: [['all', 'الكل'], ['جلابيات', 'جلابيات'], ['مغربيات', 'مغربيات'], ['مستلزمات', 'مستلزمات أخرى']] };
     var subs = SUBS.filter(function (s) { return STATE.products.some(function (p) { return p.cat === 'مستلزمات' && p.sub === s && visible(p); }); });
     return { t: 'المستلزمات', l: 'مسابح ومساويك وشماخات وطاقيات وغيرها.', chips: [['all', 'الكل']].concat(subs.map(function (s) { return [s, s]; })) };
@@ -862,13 +915,16 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     return STATE.products.filter(function (p) {
       if (!visible(p)) return false;
       if (cur === 'supplies') { if (p.cat !== 'مستلزمات') return false; if (subFilter !== 'all' && p.sub !== subFilter) return false; }
-      else { if (p.season !== cur) return false; if (subFilter !== 'all' && p.cat !== subFilter) return false; }
+      else { if (p.season !== cur) return false; if ((p.aud || 'men') !== aud) return false; if (subFilter !== 'all' && p.cat !== subFilter) return false; }
       return true;
     });
   }
   function renderShop() {
     var meta = shopMeta();
     $('shop-title').textContent = t(meta.t); $('shop-lead').textContent = t(meta.l);
+    var sw = $('audsw'), isSeason = cur === 'winter' || cur === 'summer';
+    sw.hidden = !isSeason;
+    sw.innerHTML = isSeason ? AUDS.map(function (a) { return '<button class="aud" type="button" data-aud="' + a[0] + '" aria-pressed="' + (a[0] === aud) + '">' + esc(t(a[1])) + '</button>'; }).join('') : '';
     $('chips').innerHTML = meta.chips.map(function (c) { return '<button class="chip" type="button" data-sub="' + esc(c[0]) + '" aria-pressed="' + (c[0] === subFilter) + '">' + esc(t(c[1])) + '</button>'; }).join('');
     var list = shopList();
     $('grid').innerHTML = list.length ? list.map(cardHtml).join('') : '<p class="none">' + t('لا توجد منتجات في هذا القسم حالياً.') + '</p>';
@@ -938,7 +994,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     if ((h === 'winter' || h === 'summer') && !seasonOpen(h)) h = 'jalabiyat';
     if (h === 'orders' && !showAll()) h = 'home';
     var changed = h !== cur;
-    if (changed) { subFilter = 'all'; delId = null; clearSearch(); }
+    if (changed) { subFilter = 'all'; aud = 'men'; delId = null; clearSearch(); }
     cur = h;
     closeMenus(); renderNav(); renderPage();
     if (changed) { try { window.scrollTo(0, 0); } catch (e) {} }
@@ -972,9 +1028,10 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     $('total').textContent = money(sum());
     showStep();
   }
-  function addToCart(id) {
+  function addToCart(id, btn) {
     var p = byId(id); if (!p || p.soldOut || !custVisible(p)) return;
-    var size = null, color = null, el = $('size-' + id), ce = $('color-' + id);
+    var size = null, color = null, card = btn && btn.closest ? btn.closest('.card') : null,
+      el = (card && card.querySelector('select[id^="size-"]')) || $('size-' + id), ce = (card && card.querySelector('select[id^="color-"]')) || $('color-' + id);
     if (el) size = el.value;
     if (ce) color = ce.value;
     var hit = cart.filter(function (l) { return l.id === id && l.size === size && (l.color || null) === color; })[0];
@@ -1138,6 +1195,15 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     }).join('') : 'بدون صور';
   }
   function opts(list, labelFn) { return list.map(function (c) { return '<option value="' + esc(c) + '">' + esc(labelFn ? labelFn(c) : c) + '</option>'; }).join(''); }
+  function parseColorSizes(text, colorsText) {
+    var cols = colorsText.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean), out = {}, any = false;
+    String(text || '').split(/\n/).forEach(function (line) {
+      var m = line.split(/[:：]/); if (m.length < 2) return;
+      var c = m[0].trim(), list = m.slice(1).join(':').split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (c && list.length && cols.indexOf(c) > -1) { out[c] = list; any = true; }
+    });
+    return any ? out : undefined;
+  }
   function productForm(id) {
     var p = id ? byId(id) : null;
     openModal(p ? 'تعديل المنتج' : 'إضافة منتج',
@@ -1145,6 +1211,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
       '<label class="f">اسم المنتج بالإنكليزية (اختياري)<input type="text" id="m-nameen" dir="ltr"></label>' +
       '<div class="row2"><label class="f">القسم<select class="sel" id="m-cat">' + opts(CATS) + '</select></label>' +
       '<label class="f">الموسم<select class="sel" id="m-season">' + opts(['winter', 'summer', 'all'], function (s) { return SEASON_WORD[s]; }) + '</select></label></div>' +
+      '<label class="f">الفئة<select class="sel" id="m-aud">' + opts(AUDS.map(function (a) { return a[0]; }), function (k) { return k === 'kids' ? 'ولادي' : 'رجالي'; }) + '</select></label>' +
       '<label class="f" id="m-subwrap">نوع المستلزم<select class="sel" id="m-sub">' + opts(SUBS) + '</select></label>' +
       '<div class="row2"><label class="f">السعر الأساسي (' + esc(C().currency) + ')<input type="text" inputmode="decimal" id="m-price"></label>' +
       '<label class="f">الخصم<select class="sel" id="m-disc">' + DISCS.map(function (d) { return '<option value="' + d + '">' + (d ? d + '%' : 'بدون خصم') + '</option>'; }).join('') + '</select></label></div>' +
@@ -1153,6 +1220,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
       '<label class="f">الوصف بالإنكليزية (اختياري)<textarea id="m-descen" dir="ltr"></textarea></label>' +
       '<label class="f">الألوان المتوفرة (افصل بينها بفاصلة، مثل: أسود، أبيض، رمادي؛ واتركه فارغاً إن لم يكن للمنتج ألوان)<input type="text" id="m-colors"></label>' +
       '<label class="f">المقاسات (افصل بينها بفاصلة، واتركه فارغاً إن لم يكن للمنتج مقاسات)<input type="text" id="m-sizes"></label>' +
+      '<label class="f">مقاسات كل لون (اختياري: إذا كانت مقاسات كل لون مختلفة، اكتب كل لون في سطر مثل: أسود: S, M, L)<textarea id="m-csizes" rows="3"></textarea></label>' +
       '<div class="imgbtns" id="m-sizebtns"><button class="mini" type="button" data-sz="num">أرقام ٥٦–٦٤</button><button class="mini" type="button" data-sz="let">أحرف S–3XL</button><button class="mini" type="button" data-sz="both">رقم مع حرفه: 56 (M)</button><button class="mini" type="button" data-sz="none">بدون مقاسات</button></div>' +
       '<div class="f">صور المنتج (الأولى هي التي تظهر في القائمة؛ اضغط على أي صورة لتصير الأولى)<div class="thumbs" id="m-prev"></div></div>' +
       '<div class="imgbtns"><button class="btn sm ghost" type="button" id="m-pick">إضافة صور</button><button class="mini" type="button" id="m-rmimg">إزالة كل الصور</button></div>' +
@@ -1165,8 +1233,8 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
         if (!(price >= 0)) { $('m-err').textContent = 'اكتب السعر بالأرقام.'; return false; }
         var cat = $('m-cat').value;
         var sizes = val('m-sizes').split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean);
-        var next = { id: p ? p.id : (STATE.products.reduce(function (m, q) { return Math.max(m, q.id); }, 0) + 1), cat: cat, season: $('m-season').value, sub: cat === 'مستلزمات' ? $('m-sub').value : '',
-          name: name, price: round2(price), desc: val('m-desc'), nameEn: val('m-nameen'), descEn: val('m-descen'), sizes: sizes, colors: val('m-colors').split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean), img: null, imgs: modalImgs.slice(), colorImgs: p && p.colorImgs ? p.colorImgs : undefined, soldOut: $('m-sold').checked, discount: Number($('m-disc').value) || 0 };
+        var next = { id: p ? p.id : (STATE.products.reduce(function (m, q) { return Math.max(m, q.id); }, 0) + 1), cat: cat, aud: $('m-aud').value, season: $('m-season').value, sub: cat === 'مستلزمات' ? $('m-sub').value : '',
+          name: name, price: round2(price), desc: val('m-desc'), nameEn: val('m-nameen'), descEn: val('m-descen'), sizes: sizes, colors: val('m-colors').split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean), img: null, imgs: modalImgs.slice(), colorImgs: p && p.colorImgs ? p.colorImgs : undefined, colorSizes: parseColorSizes(val('m-csizes'), val('m-colors')), soldOut: $('m-sold').checked, discount: Number($('m-disc').value) || 0 };
         if (p) { STATE.products[STATE.products.indexOf(p)] = next; } else { STATE.products.push(next); }
         markDirty(); renderPage(); renderCart(); return true;
       });
@@ -1174,11 +1242,13 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     $('m-name').value = p ? p.name : '';
     $('m-cat').value = p ? p.cat : CATS[0];
     $('m-season').value = p ? p.season : defSeason;
+    $('m-aud').value = p ? (p.aud || 'men') : aud;
     $('m-sub').value = p && p.sub ? p.sub : SUBS[0];
     $('m-price').value = p ? String(p.price) : '';
     $('m-desc').value = p ? p.desc : '';
     $('m-nameen').value = p ? (p.nameEn || '') : ''; $('m-descen').value = p ? (p.descEn || '') : '';
     $('m-sizes').value = p ? (p.sizes || []).join(', ') : DEFAULT_SIZES;
+    $('m-csizes').value = p && p.colorSizes ? Object.keys(p.colorSizes).map(function (k) { return k + ': ' + p.colorSizes[k].join(', '); }).join('\n') : '';
     $('m-colors').value = p ? (p.colors || []).join('، ') : '';
     $('m-sold').checked = !!(p && p.soldOut);
     $('m-disc').value = String(p ? disc(p) : 0);
@@ -1409,8 +1479,14 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     document.addEventListener('change', function (e) {
       var sel = e.target; if (!sel || !sel.id || sel.id.indexOf('color-') !== 0) return;
       var p = STATE.products.filter(function (q) { return 'color-' + q.id === sel.id; })[0];
-      if (!p || !p.colorImgs) return;
-      var art_ = sel.closest('.card') && sel.closest('.card').querySelector('.art'); if (!art_) return;
+      if (!p) return;
+      var card_ = sel.closest('.card');
+      if (p.colorSizes && card_) {
+        var ss = card_.querySelector('select[id^="size-"]');
+        if (ss) { var oldSize = ss.value; ss.innerHTML = sizeOpts(p, sel.value); if (Array.prototype.some.call(ss.options, function (o) { return o.value === oldSize; })) ss.value = oldSize; }
+      }
+      if (!p.colorImgs) return;
+      var art_ = card_ && card_.querySelector('.art'); if (!art_) return;
       var old = art_.firstElementChild; if (!old) return;
       var tmp = document.createElement('div'); tmp.innerHTML = visualHtml(p, colorImgs(p, sel.value));
       art_.replaceChild(tmp.firstElementChild, old);
@@ -1439,11 +1515,12 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
       if (e.key !== 'Escape') return;
       if (!$('mlayer').hidden) closeModal(); else if (!$('layer').hidden) closeCart(); else closeMenus();
     });
+    $('audsw').addEventListener('click', function (e) { var b = e.target.closest('[data-aud]'); if (!b) return; aud = b.getAttribute('data-aud'); subFilter = 'all'; renderShop(); });
     $('chips').addEventListener('click', function (e) { var b = e.target.closest('[data-sub]'); if (!b) return; subFilter = b.getAttribute('data-sub'); renderShop(); });
     $('q').addEventListener('input', function (e) { query = e.target.value.trim(); renderPage(); });
     function gridClick(e) {
       var b;
-      if ((b = e.target.closest('[data-add]'))) { addToCart(Number(b.getAttribute('data-add'))); return; }
+      if ((b = e.target.closest('[data-add]'))) { addToCart(Number(b.getAttribute('data-add')), b); return; }
       if (!admin) return;
       if ((b = e.target.closest('[data-edit]'))) { productForm(Number(b.getAttribute('data-edit'))); return; }
       if ((b = e.target.closest('[data-sold]'))) {
@@ -1526,6 +1603,54 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
     $('mveil').addEventListener('click', closeModal);
   }
 
+
+  /* ---------- تزيين وحركات (لا تغيّر أي بيانات أو صور) ---------- */
+  function initFx() {
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+    document.documentElement.classList.add('fx');
+    var top = document.querySelector('.top');
+    function onScroll() { if (top) top.classList.toggle('scrolled', (window.scrollY || 0) > 8); }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    /* موجة لمسة على الأزرار */
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.btn, .chip, .cchip, .aud, .navlink, .lang, .cart-btn');
+      if (!b || b.disabled) return;
+      var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 1.6, sp = document.createElement('span');
+      sp.className = 'rip'; sp.style.width = sp.style.height = d + 'px';
+      sp.style.left = (e.clientX - r.left - d / 2) + 'px'; sp.style.top = (e.clientY - r.top - d / 2) + 'px';
+      b.appendChild(sp); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
+    }, true);
+    /* نبضة على عداد السلة عند تغيّره */
+    var n = $('cart-n');
+    if (n && window.MutationObserver) {
+      new MutationObserver(function () { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }).observe(n, { childList: true, characterData: true, subtree: true });
+    }
+    /* طيران الصورة إلى السلة عند "أضف للسلة" */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-add]'); if (!b || !b.animate) return;
+      var card = b.closest('.card'), cartBtn = $('open-cart'); if (!card || !cartBtn) return;
+      var src = card.querySelector('.art .track img, .art > img'), box = card.querySelector('.art');
+      if (!box) return;
+      var r = box.getBoundingClientRect(), c = cartBtn.getBoundingClientRect();
+      var f = document.createElement(src ? 'img' : 'div'); f.className = 'fly';
+      if (src) f.src = src.currentSrc || src.src;
+      f.style.left = (r.left + r.width / 2 - 36) + 'px'; f.style.top = (r.top + r.height / 2 - 36) + 'px';
+      document.body.appendChild(f);
+      var dx = c.left + c.width / 2 - (r.left + r.width / 2), dy = c.top + c.height / 2 - (r.top + r.height / 2);
+      var a = f.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 60) + 'px) scale(.7)', opacity: .95, offset: .5 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.15)', opacity: .2 }], { duration: 750, easing: 'cubic-bezier(.4,.1,.3,1)' });
+      a.onfinish = function () { if (f.parentNode) f.parentNode.removeChild(f); };
+    });
+    /* ظهور البطاقات بالتدريج عند التمرير */
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('seen'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: .05 });
+      var watch = function () { Array.prototype.forEach.call(document.querySelectorAll('.card:not(.seen), .perks li:not(.seen), .tile:not(.seen), .ccard:not(.seen)'), function (el) { if (!el.__w) { el.__w = 1; io.observe(el); } }); };
+      watch();
+      new MutationObserver(function () { watch(); }).observe(document.querySelector('main'), { childList: true, subtree: true });
+    } else { document.documentElement.classList.add('noio'); }
+  }
+
   /* ---------- start ---------- */
   $('app').appendChild($('shell').content.cloneNode(true));
   applyLang();
@@ -1535,6 +1660,7 @@ html.occ-on[data-theme="light"] { --brand: #165644; --brand-ink: #fff; --line-st
   wire(); updateFields();
   cur = '';
   route(); renderAll();
+  try { initFx(); } catch (e) {}
 
   if (window.claude && window.claude.use) {
     window.claude.use('user').then(function (u) { return u ? u.canEdit() : false; }).then(function (ok) {
