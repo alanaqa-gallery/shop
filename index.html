@@ -367,12 +367,12 @@ html.fx .track img { animation: imgin .5s ease both; }
 /* ===== الشعار الجديد + شاشة الافتتاح ===== */
 img.mark { content: url(logo-mark.png); object-fit: contain; padding: 2px; }
 img.hero-logo { content: url(logo-hero.png); width: min(100%, 210px); height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.25)); }
-html::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+html::after { content: ""; position: fixed; left: 0; right: 0; top: -30vh; bottom: -30vh; z-index: 2147483000; pointer-events: none;
   background: linear-gradient(105deg, transparent 42%, rgba(227,184,114,.2) 50%, transparent 58%), radial-gradient(circle at 50% 42%, #0a5a44 0, #043428 62%, #022219 100%);
   background-size: 260% 100%, 100% 100%; background-position: 100% 0, 0 0; background-repeat: no-repeat;
   clip-path: circle(0% at 50% 50%);
   animation: aqVeil 3.9s cubic-bezier(.6,0,.3,1) both, aqSweep 2.2s ease-in-out .9s both; }
-html::before { content: ""; position: fixed; inset: 10vh 8vw; z-index: 2147483001; pointer-events: none;
+html::before { content: ""; position: fixed; inset: 3vh 4vw; z-index: 2147483001; pointer-events: none;
   background: url(logo-hero.png) no-repeat center / contain;
   animation: aqLogo 3.9s cubic-bezier(.25,.7,.25,1) both; }
 @keyframes aqVeil { 0%, 70% { clip-path: circle(150% at 50% 50%); } 100% { clip-path: circle(0% at 50% 50%); } }
